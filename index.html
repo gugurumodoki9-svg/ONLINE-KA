@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+
+<style id="webmakerstyle">
+
+</style>
+</head>
+<body>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+
+<style id="webmakerstyle">
+
+</style>
+</head>
+<body> 
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+
+<style id="webmakerstyle">
+/* 背景を完全な黒にする */
+body {
+  background-color: #000000; /* ここを真っ黒に変更 */
+  color: #fff;
+  font-family: 'Arial', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden; /* 余計なスクロールバーを消す */
+}
+
+/* ロビーのカードももう少し暗くすると締まるよ */
+.room-card {
+  background: #111; /* カードも少し暗めに */
+  border: 2px solid #d4af37;
+  border-radius: 10px;
+  padding: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.lobby-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.room-card {
+  background: #333;
+  border: 2px solid #d4af37;
+  border-radius: 10px;
+  padding: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.room-card:hover {
+  background: #444;
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+}
+
+.room-card h3 { color: #d4af37; margin: 0 0 10px 0; font-size: 16px; }
+.room-card p { font-size: 12px; margin: 5px 0; }
+.room-card span { display: inline-block; margin-top: 10px; font-size: 12px; background: #d4af37; color: #000; padding: 2px 8px; border-radius: 4px; }
+
+.status-bar {
+  display: flex;
+  justify-content: space-around;
+  background: #222;
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+</style>
+</head>
+<body>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<div id="app">
+  <h1 style="color: gold; text-shadow: 0 0 10px gold;">💎 ONLINE GRAND CASINO</h1>
+
+  <div id="login-area">
+    <div id="auth-box" style="background: #333; padding: 25px; border-radius: 15px; border: 2px solid gold; display: inline-block; box-shadow: 0 0 20px rgba(255,215,0,0.2);">
+      <h3 style="margin-top:0; color: gold;">CASINO LOGIN</h3>
+      <input type="text" id="user-id" placeholder="名前 (ID)" style="width: 220px; padding: 12px; margin-bottom: 10px; border-radius: 5px; border: none;"><br>
+      <input type="password" id="user-pw" placeholder="パスワード" style="width: 220px; padding: 12px; margin-bottom: 15px; border-radius: 5px; border: none;"><br>
+      <button onclick="simpleLogin()" style="background: gold; color: black; font-weight: bold; padding: 12px 40px; border-radius: 5px; border: none; cursor: pointer; font-size: 16px;">入場する</button>
+      <p style="font-size: 11px; color: #aaa; margin-top: 15px;">※初めての名前なら自動で新規登録されるよ</p>
+    </div>
+    
+    <div id="lobby-content" style="display: none; margin-top: 10px;">
+      <p style="font-size: 18px;">ようこそ、<span id="user-display-name" style="color: gold; font-weight: bold;"></span> 殿</p>
+      
+      <div class="lobby-grid">
+        <div class="room-card" onclick="enterRoom('slot-beg', '🔰 ビギナーズ', 100, 5, 2, 150)">
+          <h3>🔰 ビギナーズ</h3><p>倍率: 5倍 / 2倍</p>
+        </div>
+        <div class="room-card" onclick="enterRoom('slot-reg', '🎰 黄金スロット', 1000, 15, 3, 100)">
+          <h3>🎰 黄金スロット</h3><p>倍率: 15倍 / 3倍</p>
+        </div>
+        <div class="room-card" onclick="enterRoom('slot-high', '💎 ダイヤの輝き', 5000, 50, 5, 80)">
+          <h3>💎 ダイヤの輝き</h3><p>倍率: 50倍 / 5倍</p>
+        </div>
+        <div class="room-card" onclick="enterRoom('god', '🌌 神々の遊び', 50000, 500, 20, 5)">
+          <h3>🌌 神々の遊び</h3><p>倍率: 500倍 / 20倍</p>
+        </div>
+        <div class="room-card" onclick="enterRoom('slot-gamble', '🔥 獄炎スロット', 10000, 2000, 0, 50)">
+          <h3>🔥 獄炎スロット</h3><p>3揃い: 2000倍のみ</p>
+        </div>
+        <div class="room-card" onclick="enterBJ()" style="background: #006633; border: 2px solid #fff;">
+          <h3 style="color: #fff;">🃏 BLACK JACK</h3><p style="color: #eee;">21の戦略</p>
+        </div>
+        <div id="vip-entry" class="room-card" onclick="checkVIP()" style="grid-column: span 2; border: 2px solid gold;">
+          <h3 style="color: gold;">👑 ROYAL VIP</h3><p id="vip-status">条件: 100,000,000枚</p>
+        </div>
+      </div>
+      <button onclick="location.reload()" style="background:none; color:#888; border:none; margin-top: 15px; cursor:pointer; text-decoration: underline;">ログアウト</button>
+    </div>
+  </div>
+
+  <div id="game-area" style="display: none;">
+    <button id="back-btn" onclick="backToLobby()" style="position: fixed; top: 15px; right: 15px; z-index: 9999; background: #444; color: white; padding: 12px 18px; border-radius: 10px; border: 2px solid #666; cursor: pointer; font-size: 14px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.6);">
+      🚪 戻る
+    </button>
+
+    <h2 id="room-title" style="color: gold; margin-top: 50px;"></h2>
+    
+    <div id="slot-container" style="display: none; justify-content: center; gap: 10px; margin: 20px 0;">
+      <div class="reel-box"><div id="reel-0" class="reel">🎰</div><button id="stop-0" class="stop-btn" onclick="stopReel(0)" disabled>STOP</button></div>
+      <div class="reel-box"><div id="reel-1" class="reel">🎰</div><button id="stop-1" class="stop-btn" onclick="stopReel(1)" disabled>STOP</button></div>
+      <div class="reel-box"><div id="reel-2" class="reel">🎰</div><button id="stop-2" class="stop-btn" onclick="stopReel(2)" disabled>STOP</button></div>
+    </div>
+
+    <div id="bj-container" style="display: none; background: #004d26; padding: 20px; border-radius: 15px; border: 4px solid #00331a; margin-bottom: 20px;">
+      <div><p style="color: #ccc; margin:0;">Dealer:</p><div id="dealer-cards" style="font-size: 30px; min-height: 45px;"></div></div>
+      <div style="margin-top:10px;"><p style="color: #ccc; margin:0;">You:</p><div id="player-cards" style="font-size: 30px; min-height: 45px;"></div></div>
+    </div>
+
+    <div style="background: #333; padding: 15px; border-radius: 10px; margin: 10px 0; font-size: 24px; border: 1px solid #555;">
+      💰 <b><span id="balance">0</span></b> 枚
+    </div>
+
+    <div id="game-machine">
+      <div style="margin-bottom: 5px; color: #aaa; font-size: 12px;">BET AMOUNT</div>
+      <input type="number" id="bet-amount" value="100" style="width: 140px; padding: 10px; text-align: center; font-size: 18px; border-radius: 5px; border: none; margin-bottom: 10px;"><br>
+      <button id="gamble-btn" style="background: gold; color: black; font-weight: bold; padding: 12px 40px; border-radius: 5px; border:none; cursor:pointer; font-size: 20px;">START</button>
+      
+      <div id="bj-controls" style="display: none; margin-top: 15px; gap: 15px; justify-content: center;">
+        <button onclick="bjHit()" style="background: #ff416c; color:white; padding: 12px 25px; border:none; border-radius:5px; font-weight:bold; cursor:pointer;">HIT</button>
+        <button onclick="bjStand()" style="background: #4facfe; color:white; padding: 12px 25px; border:none; border-radius:5px; font-weight:bold; cursor:pointer;">STAND</button>
+      </div>
+    </div>
+
+    <p id="msg" style="height: 35px; font-size: 22px; font-weight: bold; margin-top: 15px; color: gold;"></p>
+
+    <div id="ranking-box" style="background: rgba(0,0,0,0.6); padding: 15px; margin-top: 20px; border-radius: 10px; border: 1px solid #444;">
+      <h3 style="color: gold; margin: 0 0 10px 0; font-size: 14px; border-bottom: 1px solid #444;">🏆 WORLD RANKING</h3>
+      <div id="ranking-list" style="font-size: 14px; text-align: left;"></div>
+    </div>
+
+    <div style="margin-top: 25px;">
+      <button id="revive-btn" onclick="revive()" style="display: none; background: #00ff00; color: #000; padding: 12px 25px; font-weight: bold; border-radius: 5px; border: none; cursor: pointer; box-shadow: 0 0 10px #00ff00;">コインを復活させる</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  body { background: #1a1a1a; color: white; font-family: sans-serif; text-align: center; margin: 0; padding: 20px; }
+  .lobby-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
+  .room-card { background: #2a2a2a; padding: 15px; border-radius: 10px; cursor: pointer; border: 2px solid #444; transition: 0.2s; }
+  .room-card:hover { border-color: gold; transform: scale(1.02); background: #333; }
+  .reel { font-size: 45px; background: #000; width: 85px; height: 85px; display: flex; align-items: center; justify-content: center; border: 2px solid gold; border-radius: 10px; margin-bottom: 5px; }
+  .stop-btn { background: #ff416c; color: white; font-weight: bold; width: 100%; padding: 10px; border: none; border-radius: 5px; cursor: pointer; }
+  .stop-btn:disabled { background: #444; cursor: default; }
+  .vip-mode { background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab); background-size: 400% 400%; animation: gradient 5s ease infinite; border: 4px solid gold !important; }
+  @keyframes gradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+</style>
+
+<script>const firebaseConfig = {
+  apiKey: "AIzaSyA74y1tXkxdiVLbhfcc487P02QQX__6YXU",
+  authDomain: "online-476cd.firebaseapp.com",
+  projectId: "online-476cd",
+  storageBucket: "online-476cd.firebasestorage.app",
+  messagingSenderId: "267274669421",
+  appId: "1:267274669421:web:c8c30dbaadb332623c1e64"
+};
+
+// 初期化（二重初期化エラー防止）
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.firestore();
+
+let myId = "", userCoin = 0, isBJ = false, currentRoom = "";
+let currentRules = { mult3: 0, mult2: 0, speed: 100 };
+const symbols = ["🍒", "🔔", "💎", "🎰", "🍋", "7️⃣"];
+let slotIntervals = [null, null, null], slotResults = ["❓", "❓", "❓"], isSpinning = [false, false, false];
+let deck = [], playerHand = [], dealerHand = [];
+
+// --- ログイン処理 ---
+async function simpleLogin() {
+  const id = document.getElementById('user-id').value.trim();
+  const pw = document.getElementById('user-pw').value.trim();
+  if (!id || !pw) return alert("名前とパスワードを入れてね！");
+
+  try {
+    const userRef = db.collection("users").doc(id);
+    const doc = await userRef.get();
+    if (doc.exists) {
+      if (doc.data().pw === pw) { myId = id; loginSuccess(); }
+      else { alert("パスワードが違うよ！"); }
+    } else {
+      await userRef.set({ pw: pw, coin: 1000 });
+      myId = id; loginSuccess();
+    }
+  } catch (e) {
+    alert("ログインに失敗したよ。ネットを確認してね。");
+  }
+}
+
+function loginSuccess() {
+  document.getElementById('auth-box').style.display = "none";
+  document.getElementById('lobby-content').style.display = "block";
+  document.getElementById('user-display-name').innerText = myId;
+  startSync();
+}
+
+function startSync() {
+  db.collection("users").doc(myId).onSnapshot(doc => {
+    if (doc.exists) {
+      userCoin = doc.data().coin;
+      document.getElementById('balance').innerText = userCoin.toLocaleString();
+      document.getElementById('revive-btn').style.display = (userCoin <= 100) ? "inline-block" : "none";
+      const status = document.getElementById('vip-status');
+      if (userCoin >= 100000000) status.innerText = "👑 真の王として入場可";
+      else status.innerText = `あと ${(100000000 - userCoin).toLocaleString()} 枚`;
+    }
+  });
+  db.collection("users").orderBy("coin", "desc").limit(5).onSnapshot(snap => {
+    const list = document.getElementById('ranking-list'); list.innerHTML = "";
+    snap.forEach((doc, index) => {
+      const div = document.createElement('div');
+      div.innerHTML = `<b>${index + 1}. ${doc.id}</b>: ${doc.data().coin.toLocaleString()} 枚`;
+      if(doc.id === myId) div.style.color = "lime";
+      list.appendChild(div);
+    });
+  });
+}
+
+function setBetLock(lock) { document.getElementById('bet-amount').disabled = lock; }
+
+// --- ゲーム切り替え ---
+function enterRoom(roomId, title, defaultBet, m3, m2, speed) {
+  currentRoom = roomId; isBJ = false;
+  currentRules = { mult3: m3, mult2: m2, speed: speed };
+  document.getElementById('login-area').style.display = "none";
+  document.getElementById('game-area').style.display = "block";
+  document.getElementById('room-title').innerText = title;
+  document.getElementById('bet-amount').value = defaultBet;
+  document.getElementById('slot-container').style.display = "flex";
+  document.getElementById('bj-container').style.display = "none";
+  document.getElementById('bj-controls').style.display = "none";
+  document.getElementById('gamble-btn').style.display = "inline-block";
+  document.getElementById('msg').innerText = "";
+  setBetLock(false);
+  resetSlots();
+}
+
+function enterBJ() {
+  currentRoom = 'blackjack'; isBJ = true;
+  document.getElementById('login-area').style.display = "none";
+  document.getElementById('game-area').style.display = "block";
+  document.getElementById('room-title').innerText = "🃏 BLACK JACK";
+  document.getElementById('slot-container').style.display = "none";
+  document.getElementById('bj-container').style.display = "block";
+  document.getElementById('bj-controls').style.display = "none";
+  document.getElementById('gamble-btn').style.display = "inline-block";
+  document.getElementById('msg').innerText = "21を目指せ！";
+  setBetLock(false);
+}
+
+document.getElementById('gamble-btn').addEventListener('click', () => {
+  const betValue = parseInt(document.getElementById('bet-amount').value);
+  if (betValue <= 0) return alert("1枚以上BETしてね！");
+  if (userCoin < betValue) return alert("コイン不足！");
+  if (isBJ) startBJ(); else startSlot();
+});
+
+// --- スロットロジック ---
+function startSlot() {
+  if (isSpinning.includes(true)) return;
+  setBetLock(true);
+  document.getElementById('gamble-btn').disabled = true;
+  isSpinning = [true, true, true];
+  for (let i = 0; i < 3; i++) {
+    slotIntervals[i] = setInterval(() => {
+      const s = symbols[Math.floor(Math.random() * symbols.length)];
+      document.getElementById(`reel-${i}`).innerText = s;
+      slotResults[i] = s;
+    }, currentRules.speed);
+    document.getElementById(`stop-${i}`).disabled = false;
+  }
+}
+function stopReel(i) {
+  clearInterval(slotIntervals[i]); isSpinning[i] = false;
+  document.getElementById(`stop-${i}`).disabled = true;
+  if (!isSpinning.includes(true)) {
+    const bet = parseInt(document.getElementById('bet-amount').value);
+    let mult = 0;
+    if (slotResults[0] === slotResults[1] && slotResults[1] === slotResults[2]) mult = currentRules.mult3;
+    else if (slotResults[0] === slotResults[1] || slotResults[1] === slotResults[2] || slotResults[0] === slotResults[2]) mult = currentRules.mult2;
+    let win = (mult > 0) ? Math.floor(bet * mult) - bet : -bet;
+    db.collection("users").doc(myId).update({ coin: userCoin + win });
+    document.getElementById('msg').innerText = mult > 0 ? `💰 WIN! ${mult}倍` : "💀 LOSE...";
+    document.getElementById('gamble-btn').disabled = false;
+    setBetLock(false);
+  }
+}
+
+// --- BJロジック ---
+function startBJ() {
+  setBetLock(true);
+  document.getElementById('gamble-btn').style.display = "none";
+  document.getElementById('bj-controls').style.display = "flex";
+  deck = []; for(let i=1; i<=13; i++) for(let j=0; j<4; j++) deck.push(i);
+  deck.sort(() => Math.random() - 0.5);
+  playerHand = [deck.pop(), deck.pop()]; dealerHand = [deck.pop(), deck.pop()];
+  updateBJDisplay(false);
+  if(getSum(playerHand) === 21) finishBJ("WIN! (BLACKJACK)");
+}
+function getSum(hand) {
+  let sum = 0, aces = 0;
+  hand.forEach(v => { if(v > 10) sum += 10; else if(v === 1) { sum += 11; aces++; } else sum += v; });
+  while(sum > 21 && aces > 0) { sum -= 10; aces--; }
+  return sum;
+}
+function updateBJDisplay(show) {
+  document.getElementById('player-cards').innerText = playerHand.map(v => (v===1?'A':v>10?'JQK'[v-11]:v)).join(' ') + " (計:" + getSum(playerHand) + ")";
+  const dCards = show ? dealerHand.map(v => (v===1?'A':v>10?'JQK'[v-11]:v)).join(' ') + " (計:" + getSum(dealerHand) + ")" : (dealerHand[0]===1?'A':dealerHand[0]>10?'JQK'[dealerHand[0]-11]:dealerHand[0]) + " 🎴";
+  document.getElementById('dealer-cards').innerText = dCards;
+}
+function bjHit() { playerHand.push(deck.pop()); updateBJDisplay(false); if(getSum(playerHand) > 21) finishBJ("BURST!"); }
+function bjStand() {
+  while(getSum(dealerHand) < 17) dealerHand.push(deck.pop());
+  updateBJDisplay(true);
+  const p = getSum(playerHand), d = getSum(dealerHand);
+  if(d > 21 || p > d) finishBJ("WIN!"); else if(p === d) finishBJ("DRAW"); else finishBJ("LOSE...");
+}
+function finishBJ(res) {
+  const bet = parseInt(document.getElementById('bet-amount').value);
+  document.getElementById('msg').innerText = res;
+  let diff = res.includes("WIN") ? bet : (res === "DRAW" ? 0 : -bet);
+  db.collection("users").doc(myId).update({ coin: userCoin + diff });
+  document.getElementById('bj-controls').style.display = "none";
+  document.getElementById('gamble-btn').style.display = "inline-block";
+  setBetLock(false);
+}
+
+// --- システム機能 ---
+function backToLobby() {
+  for (let i = 0; i < 3; i++) clearInterval(slotIntervals[i]);
+  isSpinning = [false, false, false];
+  document.getElementById('game-area').style.display = "none";
+  document.getElementById('login-area').style.display = "block";
+  document.getElementById('slot-container').classList.remove('vip-mode');
+}
+
+function checkVIP() {
+  if (userCoin >= 100000000) {
+    enterRoom('vip', '👑 ROYAL VIP', 10000000, 100000, 500, 1);
+    document.getElementById('slot-container').classList.add('vip-mode');
+  } else {
+    alert("1億枚貯めてから来い！");
+  }
+}
+
+function revive() { db.collection("users").doc(myId).update({ coin: 100 }); }
+function resetSlots() { for (let i = 0; i < 3; i++) { document.getElementById(`reel-${i}`).innerText = "🎰"; document.getElementById(`stop-${i}`).disabled = true; isSpinning[i] = false; } }
+//# sourceURL=userscript.js
+</script>
+</body>
+</html>
+
+
+</body>
+</html>
+
+
+
+</body>
+</html>
